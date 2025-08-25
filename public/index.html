@@ -1,28 +1,107 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Image Resizer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 350px;
+      }
+
+      h1 {
+        font-size: 22px;
+        margin-bottom: 10px;
+        color: #333;
+      }
+
+      p {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      input[type='file'] {
+        margin: 15px 0;
+      }
+
+      button {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s ease;
+      }
+
+      button:hover {
+        background: #3730a3;
+      }
+
+      #preview {
+        margin-top: 20px;
+        max-width: 100%;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        display: none;
+      }
+
+      #loader {
+        margin-top: 15px;
+        font-size: 14px;
+        color: #444;
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <h1>Upload and Resize Image (≤ 2MB)</h1>
-    <form id="uploadForm">
-      <input type="file" name="image" />
-      <button type="submit">Upload</button>
-    </form>
-    <br />
-    <img id="preview" style="max-width: 400px" />
+    <div class="container">
+      <h1>📸 Image Resizer</h1>
+      <p>Upload an image and get it resized to under <b>2MB</b></p>
+
+      <form id="uploadForm">
+        <input type="file" name="image" accept="image/*" required />
+        <br />
+        <button type="submit">Upload & Resize</button>
+      </form>
+
+      <p id="loader">Processing image... please wait ⏳</p>
+      <img id="preview" />
+    </div>
 
     <script>
       document.getElementById('uploadForm').onsubmit = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
 
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('preview').style.display = 'none';
+
         const res = await fetch('/resize', { method: 'POST', body: formData });
         const blob = await res.blob();
 
+        document.getElementById('loader').style.display = 'none';
         document.getElementById('preview').src = URL.createObjectURL(blob);
+        document.getElementById('preview').style.display = 'block';
 
-        // Download
+        // Force download
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'resized.jpg';
